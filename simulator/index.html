@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>WA Ops Copilot — Simulator</title>
+  <style>
+    :root {
+      --bg: #0b141a; --panel: #111b21; --panel2: #202c33; --in: #005c4b; --out: #202c33;
+      --text: #e9edef; --muted: #8696a0; --accent: #00a884; --line: #2a3942;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(1200px 600px at 70% -10%, #0e2a24, var(--bg)); color: var(--text);
+      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+    .phone { width: 100%; max-width: 480px; height: 88vh; max-height: 820px; display: flex; flex-direction: column;
+      background: var(--panel); border: 1px solid var(--line); border-radius: 18px; overflow: hidden;
+      box-shadow: 0 24px 80px rgba(0,0,0,.55); }
+    header { background: var(--panel2); padding: 12px 16px; display: flex; align-items: center; gap: 12px; }
+    .avatar { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg,#00a884,#005c4b);
+      display: grid; place-items: center; font-weight: 700; }
+    header .title { font-weight: 600; font-size: 15px; }
+    header .sub { font-size: 12px; color: var(--muted); }
+    .badge { margin-left: auto; font-size: 10px; padding: 4px 8px; border-radius: 999px; background: #14302a;
+      color: var(--accent); border: 1px solid #1d4d42; }
+    #log { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 8px;
+      background-image: radial-gradient(#1b2b31 1px, transparent 1px); background-size: 22px 22px; }
+    .bubble { max-width: 82%; padding: 8px 11px; border-radius: 10px; font-size: 14px; line-height: 1.45;
+      white-space: pre-wrap; word-wrap: break-word; animation: pop .18s ease; }
+    .bubble.in { align-self: flex-start; background: var(--out); border-top-left-radius: 2px; }
+    .bubble.out { align-self: flex-end; background: var(--in); border-top-right-radius: 2px; }
+    .bubble a { color: #9be7d4; }
+    .bubble .time { display: block; font-size: 10px; color: rgba(255,255,255,.55); text-align: right; margin-top: 4px; }
+    .typing { align-self: flex-start; color: var(--muted); font-size: 12px; padding: 4px 8px; }
+    form { display: flex; gap: 8px; padding: 10px; background: var(--panel2); }
+    textarea { flex: 1; resize: none; background: #2a3942; color: var(--text); border: none; border-radius: 10px;
+      padding: 10px 12px; font: inherit; font-size: 14px; max-height: 90px; }
+    textarea:focus { outline: 2px solid #1d6b5a; }
+    button.send { background: var(--accent); color: #04231d; border: none; border-radius: 50%; width: 44px; height: 44px;
+      cursor: pointer; font-size: 18px; flex: none; }
+    button.send:disabled { opacity: .5; cursor: default; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 10px 0; background: var(--panel2); }
+    .chip { font-size: 12px; padding: 6px 10px; border-radius: 999px; border: 1px solid #33454e; background: #182b32;
+      color: #cfe9e2; cursor: pointer; }
+    .chip:hover { background: #21383f; }
+    .footer-note { text-align: center; font-size: 11px; color: var(--muted); padding: 6px; background: var(--panel2); }
+  </style>
+</head>
+<body>
+  <div class="phone">
+    <header>
+      <div class="avatar">BS</div>
+      <div>
+        <div class="title">Warung Bu Sari</div>
+        <div class="sub">online • balas otomatis</div>
+      </div>
+      <span class="badge">DEMO</span>
+    </header>
+    <div class="chips" id="chips"></div>
+    <div id="log"></div>
+    <form id="form">
+      <textarea id="input" rows="1" placeholder="Tulis pesan…"></textarea>
+      <button class="send" id="send" type="submit" aria-label="Kirim">➤</button>
+    </form>
+    <div class="footer-note">Simulator memakai webhook yang sama dengan WhatsApp Cloud API • tanpa akun Meta</div>
+  </div>
+
+<script>
+  const WA_ID = localStorage.getItem('wa_demo_id') || (() => {
+    const id = '628' + String(Date.now()).slice(-9);
+    localStorage.setItem('wa_demo_id', id);
+    return id;
+  })();
+
+  const log = document.getElementById('log');
+  const input = document.getElementById('input');
+  const sendBtn = document.getElementById('send');
+  const form = document.getElementById('form');
+
+  const CHIPS = [
+    'Halo',
+    'Harga nasi goreng berapa?',
+    'Jam buka sampai jam berapa?',
+    'Saya mau pesan nasi goreng 2',
+    'Antar saja',
+    'Jl. Contoh No. 1, Makassar',
+    'Budi',
+    'Ya',
+  ];
+  const chipsEl = document.getElementById('chips');
+  CHIPS.forEach((t) => {
+    const b = document.createElement('button');
+    b.className = 'chip'; b.type = 'button'; b.textContent = t;
+    b.onclick = () => send(t);
+    chipsEl.appendChild(b);
+  });
+
+  function time() {
+    return new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+  }
+
+  function bubble(text, dir) {
+    const el = document.createElement('div');
+    el.className = 'bubble ' + dir;
+    // render bare URLs as links
+    const safe = String(text).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+    el.innerHTML = safe.replace(/(http:\/\/localhost:8080\/\S+)/g, '<a href="$1" target="_blank" rel="noopener">unduh invoice</a>');
+    const t = document.createElement('span');
+    t.className = 'time'; t.textContent = time();
+    el.appendChild(t);
+    log.appendChild(el);
+    log.scrollTop = log.scrollHeight;
+    return el;
+  }
+
+  function typing(on) {
+    let el = document.getElementById('typing');
+    if (on && !el) {
+      el = document.createElement('div');
+      el.id = 'typing'; el.className = 'typing'; el.textContent = 'Warung Bu Sari sedang mengetik…';
+      log.appendChild(el); log.scrollTop = log.scrollHeight;
+    } else if (!on && el) {
+      el.remove();
+    }
+  }
+
+  async function send(text) {
+    const body = (text ?? input.value).trim();
+    if (!body) return;
+    input.value = '';
+    bubble(body, 'out');
+    typing(true);
+    sendBtn.disabled = true;
+    try {
+      const res = await fetch('/webhook/simulator', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ wa_id: WA_ID, message: body }),
+      });
+      const data = await res.json().catch(() => ({}));
+      typing(false);
+      if (!res.ok) {
+        bubble('⚠️ Simulator belum siap: ' + (data.message || res.status) + '\nCoba beberapa detik lagi.', 'in');
+      } else if (data.reply) {
+        bubble(data.reply, 'in');
+      } else if (data.duplicate) {
+        bubble('(pesan duplikat diabaikan — idempotensi bekerja)', 'in');
+      } else {
+        bubble('(tidak ada balasan)', 'in');
+      }
+    } catch (err) {
+      typing(false);
+      bubble('⚠️ Tidak bisa menghubungi server: ' + err.message, 'in');
+    } finally {
+      sendBtn.disabled = false;
+      input.focus();
+    }
+  }
+
+  form.addEventListener('submit', (e) => { e.preventDefault(); send(); });
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
+  });
+
+  bubble('Halo! Ini simulator WA Ops Copilot. Coba ketik pesan seperti pelanggan biasa. 👋', 'in');
+</script>
+</body>
+</html>

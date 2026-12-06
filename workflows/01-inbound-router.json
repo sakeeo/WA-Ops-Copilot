@@ -1,0 +1,90 @@
+{
+  "id": "wa-inbound-router",
+  "name": "WA Inbound Router",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "simulator",
+        "httpMethod": "POST",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "sim-webhook",
+      "name": "Simulator Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0],
+      "webhookId": "sim-webhook"
+    },
+    {
+      "parameters": {
+        "path": "wa",
+        "httpMethod": "POST",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "wa-webhook",
+      "name": "WA Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 220],
+      "webhookId": "wa-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Normalize simulator + WhatsApp Cloud API payloads into one shape.\nconst j = $input.first().json || {};\nconst b = j.body && typeof j.body === 'object' ? j.body : j;\nconst headers = j.headers || {};\n\nlet waId = '';\nlet messageText = '';\nlet name = null;\nlet waMessageId = '';\n\nif (b.wa_id) {\n  // Simulator payload\n  waId = b.wa_id;\n  messageText = b.message || b.body || '';\n  name = b.name || null;\n  waMessageId = b.wa_message_id || '';\n} else if (b.entry) {\n  // WhatsApp Cloud API payload\n  const change = (b.entry[0] || {}).changes?.[0] || {};\n  const value = change.value || {};\n  const msg = (value.messages || [])[0] || {};\n  waId = msg.from || (value.contacts || [])[0]?.wa_id || '';\n  messageText = msg.text?.body || msg.button?.text || '';\n  name = (value.contacts || [])[0]?.profile?.name || null;\n  waMessageId = msg.id || '';\n}\n\n// Verify X-Hub-Signature-256 when a secret is configured (production).\ntry {\n  const secret = $env.WA_APP_SECRET;\n  const sig = headers['x-hub-signature-256'];\n  if (secret && sig) {\n    const crypto = require('crypto');\n    const expected = 'sha256=' + crypto.createHmac('sha256', secret).update(JSON.stringify(b)).digest('hex');\n    const a = Buffer.from(expected);\n    const c = Buffer.from(sig);\n    if (a.length !== c.length || !crypto.timingSafeEqual(a, c)) {\n      throw new Error('invalid webhook signature');\n    }\n  }\n} catch (err) {\n  if (String(err.message).includes('signature')) throw err;\n  // crypto unavailable in this runtime — skip in demo mode\n}\n\nreturn [{\n  json: {\n    wa_id: String(waId || ''),\n    wa_message_id: waMessageId || ('n8n-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8)),\n    body: String(messageText || ''),\n    name: name || null\n  }\n}];"
+      },
+      "id": "normalize",
+      "name": "Normalize + Verify",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [240, 110]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://engine:3000/flow/inbound",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "id": "engine-call",
+      "name": "Flow Engine",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 110]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {}
+      },
+      "id": "respond",
+      "name": "Respond",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [720, 110]
+    }
+  ],
+  "connections": {
+    "Simulator Webhook": {
+      "main": [[{ "node": "Normalize + Verify", "type": "main", "index": 0 }]]
+    },
+    "WA Webhook": {
+      "main": [[{ "node": "Normalize + Verify", "type": "main", "index": 0 }]]
+    },
+    "Normalize + Verify": {
+      "main": [[{ "node": "Flow Engine", "type": "main", "index": 0 }]]
+    },
+    "Flow Engine": {
+      "main": [[{ "node": "Respond", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": true,
+  "settings": { "executionOrder": "v1" },
+  "versionId": "1",
+  "meta": {},
+  "tags": []
+}

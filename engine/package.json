@@ -1,0 +1,16 @@
+{
+  "name": "wa-ops-copilot-engine",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "WA Ops Copilot flow engine (conversation state machine + data access)",
+  "main": "src/index.mjs",
+  "scripts": {
+    "start": "node src/index.mjs",
+    "check": "node --check src/index.mjs"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "pg": "^8.12.0"
+  }
+}

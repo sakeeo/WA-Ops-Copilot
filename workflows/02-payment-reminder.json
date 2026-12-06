@@ -1,0 +1,42 @@
+{
+  "id": "wa-payment-reminder",
+  "name": "WA Payment Reminder",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            { "field": "cronExpression", "expression": "0 9 * * *" }
+          ]
+        }
+      },
+      "id": "cron-reminder",
+      "name": "Daily 09:00 WITA",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://engine:3000/jobs/reminders",
+        "options": {}
+      },
+      "id": "run-reminders",
+      "name": "Run Reminders",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [240, 0]
+    }
+  ],
+  "connections": {
+    "Daily 09:00 WITA": {
+      "main": [[{ "node": "Run Reminders", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": true,
+  "settings": { "executionOrder": "v1", "timezone": "Asia/Makassar" },
+  "versionId": "1",
+  "meta": {},
+  "tags": []
+}
