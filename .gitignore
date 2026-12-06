@@ -22,6 +22,11 @@ db/data/
 # n8n
 .n8n/
 
+# docs are local-only; only screenshots are published
+/docs/*
+!/docs/screenshots/
+!/docs/screenshots/**
+
 # OS / editor
 .DS_Store
 .idea/

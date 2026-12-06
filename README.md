@@ -89,7 +89,7 @@ Simulator (web) ────▶│  n8n (channel   │──────▶ │ 
 - **engine** (small Node service) owns the conversation state machine and data access, so the product logic is testable without a running n8n instance.
 - **LLM never writes SQL.** All totals are computed server-side from `order_items`.
 
-See [`docs/architecture.md`](docs/architecture.md) for the full mapping to spec workflows S1–S9.
+The flow engine holds the conversation state machine and data access; n8n routes channel events into it.
 
 ---
 
@@ -142,7 +142,7 @@ Latest run (50 cases: 20 FAQ, 15 complete orders, 8 incomplete, 4 complaints, 3 
 | Duplicate orders | 0 | **0** |
 | p95 classify latency | < 10 s | **~0.5 ms** |
 
-CI (`.github/workflows/ci.yml`) runs schema migration, unit tests, and the evaluation gate; it fails the build if any threshold is missed. See [`docs/evaluation.md`](docs/evaluation.md).
+CI (`.github/workflows/ci.yml`) runs schema migration, unit tests, and the evaluation gate; it fails the build if any threshold is missed. The dataset and runner live in `evals/`.
 
 > The baseline is a deterministic rule-based classifier (the demo "recorded" model). Swap in an LLM adapter for production - the eval harness and thresholds are unchanged.
 
@@ -163,7 +163,7 @@ wa-ops-copilot/
 ├─ simulator/                # WhatsApp-like chat demo
 ├─ evals/                    # 50-case dataset + metrics runner
 ├─ tests/                    # idempotency + classifier unit tests
-├─ docs/                     # PDR, plan, architecture, demo script, evaluation
+├─ docs/screenshots/         # README screenshots (other docs stay local)
 └─ .github/workflows/ci.yml
 ```
 
@@ -187,8 +187,4 @@ wa-ops-copilot/
 
 ## Docs
 
-- [PDR](docs/PDR.md) - product definition & requirements
-- [Plan](docs/PLAN.md) - phased execution plan
-- [Architecture](docs/architecture.md) - design & workflow mapping
-- [Demo script](docs/demo-script.md) - 60-second walkthrough
-- [Evaluation](docs/evaluation.md) - dataset, metrics, CI
+The PDR, plan, architecture notes, demo script, and evaluation notes are kept in the local `docs/` folder and are not published in this repo. The screenshots used above live in `docs/screenshots/`.
