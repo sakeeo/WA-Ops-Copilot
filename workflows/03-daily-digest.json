@@ -1,0 +1,42 @@
+{
+  "id": "wa-daily-digest",
+  "name": "WA Daily Digest",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            { "field": "cronExpression", "expression": "0 20 * * *" }
+          ]
+        }
+      },
+      "id": "cron-digest",
+      "name": "Daily 20:00 WITA",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://engine:3000/jobs/digest",
+        "options": {}
+      },
+      "id": "run-digest",
+      "name": "Run Digest",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [240, 0]
+    }
+  ],
+  "connections": {
+    "Daily 20:00 WITA": {
+      "main": [[{ "node": "Run Digest", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": true,
+  "settings": { "executionOrder": "v1", "timezone": "Asia/Makassar" },
+  "versionId": "1",
+  "meta": {},
+  "tags": []
+}

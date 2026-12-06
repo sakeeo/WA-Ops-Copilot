@@ -1,0 +1,22 @@
+{
+  "business": "Warung Bu Sari",
+  "products": [
+    { "id": "00000000-0000-0000-0000-000000000101", "sku": "NG-SP", "name": "Nasi Goreng Spesial", "price": 25000, "unit": "porsi" },
+    { "id": "00000000-0000-0000-0000-000000000102", "sku": "NG-BI", "name": "Nasi Goreng Biasa", "price": 18000, "unit": "porsi" },
+    { "id": "00000000-0000-0000-0000-000000000103", "sku": "MI-GR", "name": "Mie Goreng", "price": 20000, "unit": "porsi" },
+    { "id": "00000000-0000-0000-0000-000000000104", "sku": "AY-GP", "name": "Ayam Geprek", "price": 22000, "unit": "porsi" },
+    { "id": "00000000-0000-0000-0000-000000000105", "sku": "AY-BK", "name": "Ayam Bakar", "price": 28000, "unit": "porsi" },
+    { "id": "00000000-0000-0000-0000-000000000106", "sku": "ES-TH", "name": "Es Teh Manis", "price": 5000, "unit": "gelas" },
+    { "id": "00000000-0000-0000-0000-000000000107", "sku": "ES-JR", "name": "Es Jeruk", "price": 7000, "unit": "gelas" },
+    { "id": "00000000-0000-0000-0000-000000000108", "sku": "KP-HT", "name": "Kopi Hitam", "price": 6000, "unit": "gelas" },
+    { "id": "00000000-0000-0000-0000-000000000109", "sku": "AI-MN", "name": "Air Mineral", "price": 4000, "unit": "botol" },
+    { "id": "00000000-0000-0000-0000-000000000110", "sku": "TH-GR", "name": "Tahu Goreng (5 pcs)", "price": 10000, "unit": "porsi" },
+    { "id": "00000000-0000-0000-0000-000000000111", "sku": "TM-GR", "name": "Tempe Goreng (5 pcs)", "price": 8000, "unit": "porsi" },
+    { "id": "00000000-0000-0000-0000-000000000112", "sku": "PK-HT", "name": "Paket Hemat (Nasi+Ayam+Es Teh)", "price": 30000, "unit": "paket" }
+  ],
+  "policies": [
+    { "topic": "jam_buka", "content": "Senin-Jumat 08:00-21:00, Sabtu-Minggu 09:00-22:00 (WITA)." },
+    { "topic": "ongkir", "content": "Ongkir Rp5.000 untuk radius 3 km." },
+    { "topic": "refund", "content": "Komplain/refund ditangani admin." }
+  ]
+}

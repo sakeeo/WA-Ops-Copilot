@@ -1,0 +1,17 @@
+# Caddy: serve simulator static files, reverse-proxy webhooks & files.
+:80 {
+	# WhatsApp / simulator webhooks → n8n
+	handle /webhook/* {
+		reverse_proxy n8n:5678
+	}
+
+	# Generated invoice PDFs + outbox (demo) → engine
+	handle /files/* {
+		reverse_proxy engine:3000
+	}
+
+	handle {
+		root * /srv/simulator
+		file_server
+	}
+}

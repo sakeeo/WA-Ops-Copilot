@@ -1,0 +1,123 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-wa}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-wa}
+      POSTGRES_DB: ${POSTGRES_DB:-waops}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-wa} -d ${POSTGRES_DB:-waops}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    ports:
+      - "5432:5432"
+
+  # One-shot: apply schema + seed, then exit.
+  migrate:
+    image: postgres:16
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD:-wa}
+    volumes:
+      - ./db:/db:ro
+    entrypoint: ["bash", "-c"]
+    command:
+      - |
+        until pg_isready -h postgres -U ${POSTGRES_USER:-wa} -d ${POSTGRES_DB:-waops}; do sleep 1; done
+        for f in /db/migrations/*.sql; do
+          echo "applying $$f"
+          psql -v ON_ERROR_STOP=1 -h postgres -U ${POSTGRES_USER:-wa} -d ${POSTGRES_DB:-waops} -f "$$f"
+        done
+        echo "seeding demo data"
+        psql -v ON_ERROR_STOP=1 -h postgres -U ${POSTGRES_USER:-wa} -d ${POSTGRES_DB:-waops} -f /db/seed/demo-business.sql
+
+  engine:
+    build: ./engine
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgres://wa:wa@postgres:5432/waops}
+      DEMO_MODE: ${DEMO_MODE:-true}
+      GOTENBERG_URL: http://gotenberg:3000
+      DATA_DIR: /app/data
+      WA_PHONE_NUMBER_ID: ${WA_PHONE_NUMBER_ID:-}
+      WA_ACCESS_TOKEN: ${WA_ACCESS_TOKEN:-}
+      OWNER_WA: ${OWNER_WA:-owner}
+    volumes:
+      - ./data:/app/data
+    ports:
+      - "3002:3000"
+
+  gotenberg:
+    image: gotenberg/gotenberg:8
+    command: ["gotenberg", "--api-timeout=30s"]
+    ports:
+      - "3001:3000"
+
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:latest
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DB_TYPE: postgresdb
+      DB_POSTGRESDB_HOST: postgres
+      DB_POSTGRESDB_PORT: 5432
+      DB_POSTGRESDB_DATABASE: ${POSTGRES_DB:-waops}
+      DB_POSTGRESDB_USER: ${POSTGRES_USER:-wa}
+      DB_POSTGRESDB_PASSWORD: ${POSTGRES_PASSWORD:-wa}
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:-demo-encryption-key-change-me}
+      N8N_HOST: ${N8N_HOST:-localhost}
+      N8N_PORT: 5678
+      N8N_PROTOCOL: http
+      WEBHOOK_URL: ${WEBHOOK_URL:-http://localhost:8080/}
+      GENERIC_TIMEZONE: ${BUSINESS_TZ:-Asia/Makassar}
+      TZ: ${BUSINESS_TZ:-Asia/Makassar}
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_PERSONALIZATION_ENABLED: "false"
+      N8N_USER_MANAGEMENT_DISABLED: ${N8N_USER_MANAGEMENT_DISABLED:-true}
+      WA_APP_SECRET: ${WA_APP_SECRET:-}
+    volumes:
+      - n8ndata:/home/node/.n8n
+      - ./workflows:/workflows:ro
+      - ./scripts/n8n-entry.sh:/scripts/n8n-entry.sh:ro
+    entrypoint: ["/bin/sh", "/scripts/n8n-entry.sh"]
+    ports:
+      - "5678:5678"
+
+  admin:
+    build: ./admin
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgres://wa:wa@postgres:5432/waops}
+      N8N_APPROVE_URL: http://n8n:5678/webhook/approve
+    ports:
+      - "3000:3000"
+    # admin listens on 3000; engine also uses 3000 internally but different containers
+
+  caddy:
+    image: caddy:2
+    depends_on:
+      - n8n
+      - engine
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./simulator:/srv/simulator:ro
+    ports:
+      - "8080:80"
+
+volumes:
+  pgdata:
+  n8ndata:

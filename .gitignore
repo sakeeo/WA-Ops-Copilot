@@ -1,0 +1,28 @@
+# env
+.env
+.env.local
+*.log
+
+# node
+node_modules/
+npm-debug.log*
+pnpm-debug.log*
+.yarn/
+
+# next
+admin/.next/
+admin/out/
+admin/node_modules/
+
+# data volumes / generated artifacts
+data/
+db/data/
+*.pdf
+
+# n8n
+.n8n/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/

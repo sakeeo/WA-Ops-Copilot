@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: wa
+          POSTGRES_PASSWORD: wa
+          POSTGRES_DB: waops
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U wa -d waops"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+    env:
+      DATABASE_URL: postgres://wa:wa@localhost:5432/waops
+      DEMO_MODE: "true"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install engine dependencies
+        run: npm install --prefix engine --no-audit --no-fund
+
+      - name: Apply schema + seed
+        run: |
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/001_init.sql
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/002_indexes.sql
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/seed/demo-business.sql
+
+      - name: Syntax check
+        run: |
+          for f in engine/src/*.mjs evals/*.mjs; do
+            echo "check $f"
+            node --check "$f"
+          done
+          for f in workflows/*.json; do
+            echo "validate $f"
+            node -e "JSON.parse(require('fs').readFileSync('$f','utf8'))"
+          done
+
+      - name: Unit tests
+        run: node --test tests/*.test.mjs
+
+      - name: Evaluation gate (fails under thresholds)
+        run: node evals/run.mjs
