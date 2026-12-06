@@ -2,9 +2,26 @@
 
 **WhatsApp operations copilot for small businesses (UMKM).** Customers chat as usual; the owner gets recorded orders, invoices, and a daily report - no manual re-typing.
 
+**Orchestrated with [n8n](https://n8n.io).** Every inbound WhatsApp webhook, payment reminder, daily digest, and admin approval runs as an n8n workflow in [`workflows/`](workflows). The n8n editor is part of the stack at http://localhost:5678 (one-time owner setup on first open).
+
 > Codename: WA Ops Copilot · Repo: `wa-ops-copilot`
 
-![status](https://img.shields.io/badge/status-MVP-22c55e) ![tests](https://img.shields.io/badge/tests-passing-22c55e) ![eval](https://img.shields.io/badge/intent%20accuracy-100%25-22c55e)
+![status](https://img.shields.io/badge/status-MVP-22c55e) ![tests](https://img.shields.io/badge/tests-passing-22c55e) ![eval](https://img.shields.io/badge/intent%20accuracy-100%25-22c55e) ![n8n](https://img.shields.io/badge/orchestrated%20with-n8n-EA4B71)
+
+---
+
+## Built on n8n
+
+The flow is orchestrated by four n8n workflows. They are imported and published automatically when the container starts, so the demo runs without opening the editor.
+
+| Workflow | Trigger | What it does |
+| :--- | :--- | :--- |
+| [`01-inbound-router.json`](workflows/01-inbound-router.json) | Webhook `/webhook/wa`, `/webhook/simulator` | Verifies the signature, normalizes the payload, routes to the flow engine |
+| [`02-payment-reminder.json`](workflows/02-payment-reminder.json) | Cron 09:00 WITA | Triggers H+1 and H+3 payment reminders |
+| [`03-daily-digest.json`](workflows/03-daily-digest.json) | Cron 20:00 WITA | Sends the owner's daily report |
+| [`04-approve-handoff.json`](workflows/04-approve-handoff.json) | Webhook `/webhook/approve` | Sends an admin-approved reply and resolves the handoff |
+
+After `docker compose up`, open http://localhost:5678. n8n asks for a one-time owner account on first open; the four workflows are already imported and published, so they run without the editor. See [`scripts/n8n-entry.sh`](scripts/n8n-entry.sh) for the headless import and publish step.
 
 ---
 
@@ -93,7 +110,7 @@ docker compose up --build
 | **n8n editor** | http://localhost:5678 |
 | Engine (health) | http://localhost:3002/healthz |
 
-The n8n container auto-imports and publishes the workflows on boot (see `scripts/n8n-entry.sh`). First boot takes ~30–60s.
+The n8n container auto-imports and publishes the workflows on boot (see `scripts/n8n-entry.sh`). First boot takes ~30-60s. The editor asks for a one-time owner account on first open; this does not affect the running workflows.
 
 ### Try the flow (2 minutes)
 
