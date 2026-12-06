@@ -2,7 +2,7 @@
 
 **WhatsApp operations copilot for small businesses (UMKM).** Customers chat as usual; the owner gets recorded orders, invoices, and a daily report — no manual re-typing.
 
-> Codename: `warungpilot` · Repo: `wa-ops-copilot`
+> Codename: WA Ops Copilot · Repo: `wa-ops-copilot`
 
 ![status](https://img.shields.io/badge/status-MVP-22c55e) ![tests](https://img.shields.io/badge/tests-passing-22c55e) ![eval](https://img.shields.io/badge/intent%20accuracy-100%25-22c55e)
 
