@@ -23,6 +23,21 @@ The flow is orchestrated by four n8n workflows. They are imported and published 
 
 After `docker compose up`, open http://localhost:5678. n8n asks for a one-time owner account on first open; the four workflows are already imported and published, so they run without the editor. See [`scripts/n8n-entry.sh`](scripts/n8n-entry.sh) for the headless import and publish step.
 
+![n8n workflows](docs/screenshots/n8n/workflows.png)
+
+<details>
+<summary>Workflow canvases</summary>
+
+| Inbound Router | Payment Reminder |
+| :--- | :--- |
+| ![inbound](docs/screenshots/n8n/01-inbound-router.png) | ![reminder](docs/screenshots/n8n/02-payment-reminder.png) |
+
+| Daily Digest | Approve Handoff |
+| :--- | :--- |
+| ![digest](docs/screenshots/n8n/03-daily-digest.png) | ![approve](docs/screenshots/n8n/04-approve-handoff.png) |
+
+</details>
+
 ---
 
 ## Why
