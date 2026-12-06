@@ -47,7 +47,7 @@ export default async function Dashboard() {
   return (
     <>
       <h1>Dashboard</h1>
-      <p className="sub">Ringkasan operasional warung — data langsung dari database.</p>
+      <p className="sub">Ringkasan operasional warung - data langsung dari database.</p>
 
       <div className="grid">
         <div className="stat">

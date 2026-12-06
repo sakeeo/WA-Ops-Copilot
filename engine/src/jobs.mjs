@@ -61,7 +61,7 @@ export async function runDigest() {
 
   const business = await one(`select name from businesses order by created_at limit 1`);
   const text = [
-    `📊 Laporan Harian — ${business?.name || 'Warung'}`,
+    `📊 Laporan Harian - ${business?.name || 'Warung'}`,
     `Tanggal: ${new Date().toLocaleDateString('id-ID')}`,
     '',
     `• Pesanan hari ini: ${stats.orders_today}`,

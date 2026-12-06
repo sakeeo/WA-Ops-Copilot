@@ -16,7 +16,7 @@ function money(n) {
 }
 
 function menuList(catalog) {
-  return catalog.products.map((p) => `• ${p.name} — ${money(p.price)}`).join('\n');
+  return catalog.products.map((p) => `• ${p.name} - ${money(p.price)}`).join('\n');
 }
 
 function infoReply(catalog, text, business) {
@@ -108,7 +108,7 @@ function applyAwaiting(ctx, order, cls) {
 }
 
 function nextSlot(order) {
-  if (!order.productId) return { slot: 'product', text: `Pilih produknya dulu ya:\n${(order._catalog?.products || []).map((p) => `• ${p.name} — ${money(p.price)}`).join('\n')}` };
+  if (!order.productId) return { slot: 'product', text: `Pilih produknya dulu ya:\n${(order._catalog?.products || []).map((p) => `• ${p.name} - ${money(p.price)}`).join('\n')}` };
   if (!order.qty) return { slot: 'qty', text: `Berapa ${order.unit || 'porsi'} ${order.product}?` };
   if (!order.method) return { slot: 'method', text: 'Mau dikirim (antar) atau diambil sendiri (ambil)?' };
   if (order.method === 'antar' && !order.address) return { slot: 'address', text: 'Alamat pengiriman lengkapnya?' };
@@ -273,7 +273,7 @@ async function runState(conv, customer, catalog, cls, business) {
 
   if (st === 'ORDERING') {
     const hasOrderData = cls.entities.productId || cls.entities.qty || cls.entities.method || cls.entities.name || cls.entities.address;
-    // Name/address slots accept free text — never intercept them as FAQ.
+    // Name/address slots accept free text - never intercept them as FAQ.
     const freeTextSlot = ctx.awaiting === 'name' || ctx.awaiting === 'address';
     if (!hasOrderData && !freeTextSlot && (intent === 'tanya_produk' || intent === 'tanya_info')) {
       const reply = intent === 'tanya_info' ? infoReply(catalog, cls.raw, business) : productReply(catalog, cls);
@@ -309,7 +309,7 @@ async function runState(conv, customer, catalog, cls, business) {
  */
 export async function handleInbound({ wa_id, wa_message_id, body, name }) {
   const business = await one(`select * from businesses order by created_at limit 1`);
-  if (!business) throw new Error('no business seeded — run db/seed/demo-business.sql');
+  if (!business) throw new Error('no business seeded - run db/seed/demo-business.sql');
 
   let customer = await one(`select * from customers where wa_id=$1`, [wa_id]);
   if (!customer) {

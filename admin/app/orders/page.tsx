@@ -35,7 +35,7 @@ export default async function OrdersPage() {
   return (
     <>
       <h1>Pesanan</h1>
-      <p className="sub">Total dihitung server-side dari item & harga katalog — bukan dari teks AI.</p>
+      <p className="sub">Total dihitung server-side dari item & harga katalog - bukan dari teks AI.</p>
 
       <div className="card">
         {orders.length === 0 ? (

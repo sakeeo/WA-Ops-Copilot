@@ -1,4 +1,4 @@
--- 002_indexes.sql — performance indexes
+-- 002_indexes.sql - performance indexes
 create index if not exists idx_products_business   on products(business_id) where active;
 create index if not exists idx_messages_conv       on messages(conversation_id, created_at);
 create index if not exists idx_conversations_state on conversations(state);

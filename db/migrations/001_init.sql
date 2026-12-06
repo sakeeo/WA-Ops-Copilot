@@ -1,4 +1,4 @@
--- 001_init.sql — WA Ops Copilot schema (13 core tables)
+-- 001_init.sql - WA Ops Copilot schema (13 core tables)
 -- All writes flow through the engine; LLM never writes to DB directly.
 create extension if not exists pgcrypto;
 
@@ -14,7 +14,7 @@ create table if not exists businesses (
   created_at    timestamptz not null default now()
 );
 
--- 2. products — single source of truth for price
+-- 2. products - single source of truth for price
 create table if not exists products (
   id            uuid primary key default gen_random_uuid(),
   business_id   uuid not null references businesses(id) on delete cascade,
@@ -28,7 +28,7 @@ create table if not exists products (
   unique (business_id, sku)
 );
 
--- 3. policies — hours, shipping, refund, etc.
+-- 3. policies - hours, shipping, refund, etc.
 create table if not exists policies (
   id            uuid primary key default gen_random_uuid(),
   business_id   uuid not null references businesses(id) on delete cascade,
@@ -38,7 +38,7 @@ create table if not exists policies (
   unique (business_id, topic)
 );
 
--- 4. customers — unique per wa_id
+-- 4. customers - unique per wa_id
 create table if not exists customers (
   id              uuid primary key default gen_random_uuid(),
   business_id     uuid references businesses(id) on delete set null,
@@ -48,7 +48,7 @@ create table if not exists customers (
   created_at      timestamptz not null default now()
 );
 
--- 5. conversations — state machine
+-- 5. conversations - state machine
 create table if not exists conversations (
   id              uuid primary key default gen_random_uuid(),
   business_id     uuid references businesses(id) on delete set null,
@@ -63,7 +63,7 @@ create table if not exists conversations (
   updated_at      timestamptz not null default now()
 );
 
--- 6. messages — idempotent via wa_message_id
+-- 6. messages - idempotent via wa_message_id
 create table if not exists messages (
   id              uuid primary key default gen_random_uuid(),
   conversation_id uuid not null references conversations(id) on delete cascade,
@@ -74,7 +74,7 @@ create table if not exists messages (
   created_at      timestamptz not null default now()
 );
 
--- 7. orders — total is always computed server-side
+-- 7. orders - total is always computed server-side
 create table if not exists orders (
   id              uuid primary key default gen_random_uuid(),
   code            text not null unique,
@@ -93,7 +93,7 @@ create table if not exists orders (
   updated_at      timestamptz not null default now()
 );
 
--- 8. order_items — price copied at order time
+-- 8. order_items - price copied at order time
 create table if not exists order_items (
   id          uuid primary key default gen_random_uuid(),
   order_id    uuid not null references orders(id) on delete cascade,
@@ -103,7 +103,7 @@ create table if not exists order_items (
   line_total  numeric(12,2) not null
 );
 
--- 9. invoices — unique number
+-- 9. invoices - unique number
 create table if not exists invoices (
   id          uuid primary key default gen_random_uuid(),
   order_id    uuid not null references orders(id) on delete cascade,
@@ -116,7 +116,7 @@ create table if not exists invoices (
   unique (order_id)
 );
 
--- 10. ai_runs — audit + evaluation
+-- 10. ai_runs - audit + evaluation
 create table if not exists ai_runs (
   id              uuid primary key default gen_random_uuid(),
   conversation_id uuid references conversations(id) on delete cascade,
@@ -130,7 +130,7 @@ create table if not exists ai_runs (
   created_at      timestamptz not null default now()
 );
 
--- 11. handoffs — human queue
+-- 11. handoffs - human queue
 create table if not exists handoffs (
   id              uuid primary key default gen_random_uuid(),
   conversation_id uuid not null references conversations(id) on delete cascade,
@@ -142,7 +142,7 @@ create table if not exists handoffs (
   created_at      timestamptz not null default now()
 );
 
--- 12. eval_cases — test dataset
+-- 12. eval_cases - test dataset
 create table if not exists eval_cases (
   id              uuid primary key default gen_random_uuid(),
   input           text not null,
@@ -151,7 +151,7 @@ create table if not exists eval_cases (
   tags            text[] not null default '{}'
 );
 
--- 13. eval_results — evaluation output
+-- 13. eval_results - evaluation output
 create table if not exists eval_results (
   id              uuid primary key default gen_random_uuid(),
   run_id          uuid not null,

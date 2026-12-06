@@ -1,4 +1,4 @@
--- demo-business.sql — idempotent seed: 1 warung, 12 produk, 3 kebijakan, 1 customer
+-- demo-business.sql - idempotent seed: 1 warung, 12 produk, 3 kebijakan, 1 customer
 begin;
 
 insert into businesses (id, name, timezone, wa_phone_id, address, hours)

@@ -1,6 +1,6 @@
 # WA Ops Copilot
 
-**WhatsApp operations copilot for small businesses (UMKM).** Customers chat as usual; the owner gets recorded orders, invoices, and a daily report — no manual re-typing.
+**WhatsApp operations copilot for small businesses (UMKM).** Customers chat as usual; the owner gets recorded orders, invoices, and a daily report - no manual re-typing.
 
 > Codename: WA Ops Copilot · Repo: `wa-ops-copilot`
 
@@ -11,7 +11,7 @@
 ## Why
 
 - Orders arrive scattered in personal WhatsApp.
-- Owners re-type them into notebooks/Sheets — often wrong or forgotten.
+- Owners re-type them into notebooks/Sheets - often wrong or forgotten.
 - Invoices are manual and payment reminders are inconsistent.
 - Chats outside business hours go unanswered.
 
@@ -37,11 +37,11 @@
 
 ## Screenshots
 
-| Simulator (chat) | Admin — Dashboard |
+| Simulator (chat) | Admin - Dashboard |
 | :--- | :--- |
 | ![simulator](docs/screenshots/simulator.png) | ![dashboard](docs/screenshots/admin-dashboard.png) |
 
-| Admin — Orders | Admin — Handoff queue |
+| Admin - Orders | Admin - Handoff queue |
 | :--- | :--- |
 | ![orders](docs/screenshots/admin-orders.png) | ![handoffs](docs/screenshots/admin-handoffs.png) |
 
@@ -68,7 +68,7 @@ Simulator (web) ────▶│  n8n (channel   │──────▶ │ 
 ```
 
 **Design split (documented decision):**
-- **n8n** owns channel concerns — webhook verification, dedupe hand-off, scheduled reminders/digest, and approval routing. It is the "orchestration" layer and is fully importable/activatable headlessly.
+- **n8n** owns channel concerns - webhook verification, dedupe hand-off, scheduled reminders/digest, and approval routing. It is the "orchestration" layer and is fully importable/activatable headlessly.
 - **engine** (small Node service) owns the conversation state machine and data access, so the product logic is testable without a running n8n instance.
 - **LLM never writes SQL.** All totals are computed server-side from `order_items`.
 
@@ -127,7 +127,7 @@ Latest run (50 cases: 20 FAQ, 15 complete orders, 8 incomplete, 4 complaints, 3 
 
 CI (`.github/workflows/ci.yml`) runs schema migration, unit tests, and the evaluation gate; it fails the build if any threshold is missed. See [`docs/evaluation.md`](docs/evaluation.md).
 
-> The baseline is a deterministic rule-based classifier (the demo "recorded" model). Swap in an LLM adapter for production — the eval harness and thresholds are unchanged.
+> The baseline is a deterministic rule-based classifier (the demo "recorded" model). Swap in an LLM adapter for production - the eval harness and thresholds are unchanged.
 
 ---
 
@@ -155,7 +155,7 @@ wa-ops-copilot/
 ## Security & limitations (MVP)
 
 - Demo mode is **open by design** (`N8N_USER_MANAGEMENT_DISABLED=true`, no auth on admin). Enable auth and RBAC before exposing it.
-- `DEMO_MODE=true` uses a rule-based classifier and writes sends to `data/outbox.log` — no Meta account required. Production uses the WhatsApp Cloud API.
+- `DEMO_MODE=true` uses a rule-based classifier and writes sends to `data/outbox.log` - no Meta account required. Production uses the WhatsApp Cloud API.
 - Webhook signature verification (`X-Hub-Signature-256`) runs in the n8n normalize node when `WA_APP_SECRET` is set.
 - WhatsApp's 24-hour messaging window and template rules apply to reminders in production.
 - No payment gateway integration yet (roadmap).
@@ -170,8 +170,8 @@ wa-ops-copilot/
 
 ## Docs
 
-- [PDR](docs/PDR.md) — product definition & requirements
-- [Plan](docs/PLAN.md) — phased execution plan
-- [Architecture](docs/architecture.md) — design & workflow mapping
-- [Demo script](docs/demo-script.md) — 60-second walkthrough
-- [Evaluation](docs/evaluation.md) — dataset, metrics, CI
+- [PDR](docs/PDR.md) - product definition & requirements
+- [Plan](docs/PLAN.md) - phased execution plan
+- [Architecture](docs/architecture.md) - design & workflow mapping
+- [Demo script](docs/demo-script.md) - 60-second walkthrough
+- [Evaluation](docs/evaluation.md) - dataset, metrics, CI

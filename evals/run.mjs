@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// WA Ops Copilot — evaluation runner.
+// WA Ops Copilot - evaluation runner.
 // Runs 50 cases through the shared classifier and enforces quality thresholds.
 // Usage: node evals/run.mjs [--json]
 
@@ -184,7 +184,7 @@ const failures = results.filter((r) => !r.intentOk);
 if (process.argv.includes('--json')) {
   console.log(JSON.stringify({ metrics, thresholds: THRESHOLDS, checks, passed, failures }, null, 2));
 } else {
-  console.log('\n📊 WA Ops Copilot — Evaluation');
+  console.log('\n📊 WA Ops Copilot - Evaluation');
   console.log('─'.repeat(48));
   console.log(`Cases tested        : ${total}`);
   console.log(`Intent accuracy     : ${pct(intentAccuracy)}  (min ${pct(THRESHOLDS.intentAccuracy)})  ${checks.intent ? '✅' : '❌'}`);
@@ -200,7 +200,7 @@ if (process.argv.includes('--json')) {
     console.log(`Intent misclassifications (${failures.length}):`);
     for (const f of failures) console.log(`  • "${f.input}" → expected ${f.expectedIntent}, got ${f.actualIntent}`);
   }
-  console.log(passed ? '\n✅ PASS — all thresholds met.' : '\n❌ FAIL — thresholds not met.');
+  console.log(passed ? '\n✅ PASS - all thresholds met.' : '\n❌ FAIL - thresholds not met.');
 }
 
 // Persist to DB when available (best-effort; CI works without DB).
