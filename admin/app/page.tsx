@@ -6,11 +6,15 @@ export const dynamic = 'force-dynamic';
 
 type Stats = {
   orders_today: number;
-  revenue_total: string;
   unpaid: number;
   open_handoffs: number;
   conversations: number;
-  inbound: number;
+};
+
+type SeriesDay = {
+  day: string;
+  revenue: string;
+  orders: number;
 };
 
 type Order = {
@@ -28,11 +32,21 @@ export default async function Dashboard() {
   const [stats] = await query<Stats>(`
     select
       (select count(*)::int from orders where created_at::date = current_date) as orders_today,
-      (select coalesce(sum(total),0) from orders where status in ('confirmed','invoiced','paid')) as revenue_total,
       (select count(*)::int from orders where status = 'invoiced') as unpaid,
       (select count(*)::int from handoffs where status = 'open') as open_handoffs,
-      (select count(*)::int from conversations) as conversations,
-      (select count(*)::int from messages where direction = 'in') as inbound
+      (select count(*)::int from conversations) as conversations
+  `);
+
+  const series = await query<SeriesDay>(`
+    select to_char(d::date, 'YYYY-MM-DD') as day,
+           coalesce(sum(o.total), 0)::text as revenue,
+           count(o.id)::int as orders
+      from generate_series(current_date - interval '6 days', current_date, interval '1 day') d
+      left join orders o
+        on o.created_at::date = d::date
+       and o.status in ('confirmed', 'invoiced', 'paid')
+     group by d
+     order by d
   `);
 
   const recent = await query<Order>(`
@@ -44,36 +58,97 @@ export default async function Dashboard() {
      limit 8
   `);
 
+  const maxRev = Math.max(0, ...series.map((s) => Number(s.revenue)));
+  const todayRev = Number(series[series.length - 1]?.revenue ?? 0);
+  const yesterdayRev = Number(series[series.length - 2]?.revenue ?? 0);
+  const weekTotal = series.reduce((sum, s) => sum + Number(s.revenue), 0);
+  const todayKey = series[series.length - 1]?.day;
+
+  let deltaText = 'Belum ada omzet hari ini';
+  if (todayRev > 0) {
+    if (yesterdayRev > 0) {
+      const pct = ((todayRev - yesterdayRev) / yesterdayRev) * 100;
+      deltaText = `${pct >= 0 ? '+' : ''}${pct.toFixed(0)}% vs kemarin`;
+    } else {
+      deltaText = `+${rp(todayRev)} vs kemarin`;
+    }
+  }
+
+  const today = new Date().toLocaleDateString('id-ID', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  });
+
+  const statRows = [
+    { k: 'Pesanan hari ini', v: stats?.orders_today ?? 0 },
+    { k: 'Belum dibayar', v: stats?.unpaid ?? 0 },
+    { k: 'Handoff terbuka', v: stats?.open_handoffs ?? 0 },
+    { k: 'Percakapan', v: stats?.conversations ?? 0 },
+  ];
+
   return (
     <>
-      <h1>Dashboard</h1>
-      <p className="sub">Ringkasan operasional warung - data langsung dari database.</p>
-
-      <div className="grid">
-        <div className="stat">
-          <div className="label">Pesanan hari ini</div>
-          <div className="value">{stats?.orders_today ?? 0}</div>
+      <div className="page-head">
+        <div>
+          <h1>Dashboard</h1>
+          <p className="sub">Operasional Warung Bu Sari, hari ini</p>
         </div>
-        <div className="stat">
-          <div className="label">Total omzet</div>
-          <div className="value accent">{rp(stats?.revenue_total)}</div>
-        </div>
-        <div className="stat">
-          <div className="label">Belum dibayar</div>
-          <div className="value">{stats?.unpaid ?? 0}</div>
-        </div>
-        <div className="stat">
-          <div className="label">Handoff terbuka</div>
-          <div className="value">{stats?.open_handoffs ?? 0}</div>
-        </div>
-        <div className="stat">
-          <div className="label">Percakapan</div>
-          <div className="value">{stats?.conversations ?? 0}</div>
-        </div>
+        <div className="page-meta">{today}</div>
       </div>
 
-      <div className="card">
-        <h2 style={{ fontSize: 15, marginTop: 0 }}>Pesanan terbaru</h2>
+      <div className="overview">
+        <section className="card">
+          <div className="panel-head">
+            <span className="label">Omzet, 7 hari terakhir</span>
+            <span className="meta">Total {rp(weekTotal)}</span>
+          </div>
+          <div className="figure">{rp(todayRev)}</div>
+          <div className="delta">{deltaText}</div>
+          <div className="chart" role="img" aria-label="Omzet tujuh hari terakhir">
+            {series.map((d) => {
+              const rev = Number(d.revenue);
+              const h = maxRev > 0 ? Math.max(4, Math.round((rev / maxRev) * 100)) : 4;
+              const isToday = d.day === todayKey;
+              const label = new Date(d.day).toLocaleDateString('id-ID', { weekday: 'short' });
+              return (
+                <div className="col" key={d.day}>
+                  <div className="bar-wrap">
+                    <div
+                      className={isToday ? 'bar today' : 'bar'}
+                      style={{ height: `${h}%` }}
+                      title={`${label}: ${rp(rev)}`}
+                    />
+                  </div>
+                  <span className={isToday ? 'day today' : 'day'}>{label}</span>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        <section className="card">
+          <div className="panel-head">
+            <span className="label">Hari ini</span>
+          </div>
+          <div className="stat-list">
+            {statRows.map((row) => (
+              <div className="stat-row" key={row.k}>
+                <span className="k">{row.k}</span>
+                <span className="v">{row.v}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+      </div>
+
+      <section className="card">
+        <div className="panel-head">
+          <span className="label">Pesanan terbaru</span>
+          <Link href="/orders" className="link">
+            Semua pesanan
+          </Link>
+        </div>
         {recent.length === 0 ? (
           <div className="empty">Belum ada pesanan. Coba kirim pesan di simulator.</div>
         ) : (
@@ -83,7 +158,7 @@ export default async function Dashboard() {
                 <th>Kode</th>
                 <th>Pelanggan</th>
                 <th>Metode</th>
-                <th>Total</th>
+                <th className="num">Total</th>
                 <th>Status</th>
                 <th>Waktu</th>
               </tr>
@@ -94,22 +169,19 @@ export default async function Dashboard() {
                   <td className="mono">{o.code}</td>
                   <td>{o.customer_name || o.wa_id}</td>
                   <td>{o.method}</td>
-                  <td>{rp(o.total)}</td>
+                  <td className="num">{rp(o.total)}</td>
                   <td>
                     <span className={statusClass(o.status)}>{o.status}</span>
                   </td>
-                  <td>{dt(o.created_at)}</td>
+                  <td className="mono" style={{ color: 'var(--text-2)' }}>
+                    {dt(o.created_at)}
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
         )}
-      </div>
-      <p className="msg">
-        Lihat <Link href="/orders" style={{ color: 'var(--accent2)' }}>semua pesanan</Link>,{' '}
-        <Link href="/conversations" style={{ color: 'var(--accent2)' }}>percakapan</Link>, atau{' '}
-        <Link href="/handoffs" style={{ color: 'var(--accent2)' }}>antrean handoff</Link>.
-      </p>
+      </section>
     </>
   );
 }

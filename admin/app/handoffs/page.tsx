@@ -40,9 +40,9 @@ export default async function HandoffsPage() {
       <p className="sub">Kasus yang diserahkan ke manusia. Setujui lalu kirim balasan.</p>
 
       <div className="card">
-        <h2 style={{ fontSize: 15, marginTop: 0 }}>Terbuka ({open.length})</h2>
+        <h2 className="panel-title">Terbuka ({open.length})</h2>
         {open.length === 0 ? (
-          <div className="empty">Tidak ada handoff terbuka. 🎉</div>
+          <div className="empty">Tidak ada handoff terbuka</div>
         ) : (
           open.map((h) => (
             <div key={h.id} className="card handoff" style={{ marginBottom: 12 }}>
@@ -72,7 +72,7 @@ export default async function HandoffsPage() {
       </div>
 
       <div className="card">
-        <h2 style={{ fontSize: 15, marginTop: 0 }}>Selesai terbaru</h2>
+        <h2 className="panel-title">Selesai terbaru</h2>
         {recent.length === 0 ? (
           <div className="empty">Belum ada handoff selesai.</div>
         ) : (

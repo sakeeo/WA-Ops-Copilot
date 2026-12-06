@@ -1,6 +1,6 @@
 import './globals.css';
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Nav from './nav';
 
 export const metadata: Metadata = {
   title: 'WA Ops Copilot - Admin',
@@ -13,14 +13,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <header className="top">
           <div className="brand">
-            <span className="dot" /> WA Ops Copilot
+            <span className="mark" aria-hidden="true" /> WA Ops Copilot
           </div>
-          <nav>
-            <Link href="/">Dashboard</Link>
-            <Link href="/orders">Pesanan</Link>
-            <Link href="/conversations">Percakapan</Link>
-            <Link href="/handoffs">Handoff</Link>
-          </nav>
+          <Nav />
         </header>
         <main>{children}</main>
       </body>

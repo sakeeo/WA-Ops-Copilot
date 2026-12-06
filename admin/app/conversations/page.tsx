@@ -54,7 +54,9 @@ export default async function ConversationsPage() {
                   <td>
                     <span className={c.handoff ? 'badge red' : 'badge'}>{c.state}</span>
                   </td>
-                  <td className="msg">{c.last_msg || '-'}</td>
+                  <td>
+                    <div className="msg clamp">{c.last_msg || '-'}</div>
+                  </td>
                   <td>{c.msg_count}</td>
                   <td>{dt(c.last_message_at)}</td>
                 </tr>
